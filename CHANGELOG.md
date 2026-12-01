@@ -2,6 +2,30 @@
 
 All notable changes to the Lovable Claude Code plugin will be documented in this file.
 
+## [2.2.0] - 2026-12-01
+
+### Changed
+- `references/drafts.md` rewritten against the Lovable drafts docs, MCP server docs, and changelog
+  (checked December 1, 2026): drafts have their own backend (built-in backend, example data or
+  `db/seed.sql`, demo accounts) or share the live backend (own Supabase project, or setup failure);
+  secrets and connected services always use live values; up to 500 open drafts; new drafts removed
+  after 24 hours without activity; shared preview links show only main; the Files tab is shared;
+  accepting applies schema, storage settings, and backend functions immediately, so publish from main
+  right after when a draft renames or removes something; the MCP server has no draft update tool;
+  workspace-API-key clients do not see the Drafts tools; Lovable may continue with a default while a
+  question is open (November 19, 2026).
+- Local feature branches with a draft PR and Lovable drafts are documented as two separate review
+  surfaces; drafts are never Git branches.
+- `lovable-drafts` skill rule 3 summarizes the two backend kinds, live secrets, limits, and
+  accept-then-publish.
+- `testing` skill: use demo or `db/seed.sql` accounts in drafts with their own backend; Lovable's
+  temporary test user (November 23, 2026) is approved per use and never set to "Always allow" without
+  the user's OK.
+
+### Added
+- Credit policy: never set up auto top-up or buy credits; purchases need the user's explicit approval.
+- Tests for the December 2026 drafts reference and the auto top-up rule.
+
 ## [2.1.1] - 2026-11-26
 
 ### Fixed

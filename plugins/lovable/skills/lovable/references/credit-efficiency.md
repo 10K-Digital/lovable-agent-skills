@@ -23,6 +23,8 @@ mixing local-agent instructions with Lovable's hosted instruction surfaces.
 6. Verify locally or against the application directly. Do not send a second Lovable prompt just to
    request logs/status when the browser Cloud UI, deployment response, or direct functional check can
    establish the result.
+7. Never set up auto top-up or buy credits; Lovable may suggest auto top-up above the chat input
+   (changelog Nov 23, 2026). Credit purchases need the user's explicit approval.
 
 ## Read-only inspection
 
