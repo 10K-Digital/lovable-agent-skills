@@ -22,9 +22,16 @@ Core rules:
 2. Use a draft only for work done by Lovable's hosted agent that the user should review first. Do not
    use drafts for main-only operations (secrets, sign-in methods, storage settings, payments, email,
    enabling AI or the built-in backend) or for edge-function deployment, which happens from main.
-3. Before any data-writing test, read `backend_kind` from `create_draft`/`get_draft`. Unless it
-   clearly shows an isolated draft backend, treat draft writes as production writes; rejecting or
-   deleting a draft does not undo them.
+3. A draft either has its **own backend** (usual on the built-in backend: copied structure with
+   example data or `db/seed.sql` rows) or **shares the live backend** (when the project uses its own
+   Supabase project, or Lovable cannot set up a draft backend). Before any data-writing test, read
+   `backend_kind` from `create_draft`/`get_draft`; unless it clearly shows an isolated draft backend,
+   treat draft writes as production writes; rejecting or deleting a draft does not undo them.
+   Secrets and connected services use live values in every draft. A project has at most
+   500 open drafts; Lovable removes a new draft after 24 hours without activity; a shared preview
+   link shows only the main version. Accept applies schema, storage settings and backend functions
+   immediately; publish from main right after when the draft renames/removes something the
+   published app uses.
 4. Draft schema changes are additive and are applied to the project database on accept. Destructive
    schema changes keep the normal confirmation gate and are not made from drafts.
 5. Build with one consolidated `send_message(..., draft_id)`; review with `get_diff(draft_id)` and the

@@ -42,6 +42,10 @@ free read-only MCP tools are allowed for inspection (only `send_message` and `cr
 credits); and the skills reflect the retirement of Test/Live environments, Drizzle migration records,
 and publish-time security checks.
 
+Version 2.2.0 refreshes the drafts guidance against Lovable's December 2026 docs and changelog (own
+vs. shared draft backends, draft limits, accept-then-publish) and forbids setting up credit auto
+top-up.
+
 Version 2.1.1 fixes the Claude Code `SessionStart` hook error (`/hooks/auto-sync.sh: No such file or
 directory`): the Claude Code manifest now lives at `plugins/lovable/.claude-plugin/plugin.json`, where
 Claude Code looks for it. Update the plugin to pick up the fix.
@@ -585,7 +589,14 @@ coding agent.
 
 ## **Version History**
 
-**v2.1.1** (Latest) ⭐
+**v2.2.0** (Latest) ⭐
+- Drafts reference refreshed against the December 1, 2026 Lovable docs: own vs. shared draft
+  backend, live secrets and connected services, 500 open drafts, 24-hour cleanup, preview links show
+  main only, accept-then-publish, and no draft update tool in the MCP server
+- Credit policy: never set up auto top-up or buy credits without explicit approval
+- Preview testing: demo/seed accounts in drafts and Lovable's temporary test user
+
+**v2.1.1**
 - Claude Code now reads the plugin manifest from the canonical `plugins/lovable/.claude-plugin/plugin.json`
   and loads its own `claude-hooks.json`
 - Fixed the `SessionStart` hook error (`/hooks/auto-sync.sh: No such file or directory`) by using

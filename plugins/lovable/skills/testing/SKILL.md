@@ -66,6 +66,14 @@ See `references/preview-access.md` for full procedures: capture, storage, expiry
 3. Neither → ask the user to either log in or provide a fresh preview URL with token
 4. Fallback: provide manual test checklist for the user to run themselves (never block)
 
+### Test accounts in Lovable drafts
+
+In a draft with its own backend, sign in with the draft's demo accounts or the accounts defined in
+`db/seed.sql`; live accounts do not exist there (see `../lovable/references/drafts.md`). Since
+November 23, 2026 Lovable can create a temporary test user: sign-in only on the built-in backend,
+approved each time in the project's chat, and removed at the end of the response. Never select
+"Always allow" for it without the user's OK.
+
 ## Test Workspace Structure
 
 All testing artifacts live in a standardized folder in the **user's project**:

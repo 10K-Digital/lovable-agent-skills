@@ -117,6 +117,26 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("explicit acceptance", skill)
         self.assertIn("yolo never accepts a lovable draft", yolo)
 
+    def test_drafts_reference_matches_december_2026_docs(self) -> None:
+        reference = (ROOT / "plugins/lovable/skills/lovable/references/drafts.md").read_text().lower()
+        skill = (ROOT / "plugins/lovable/skills/lovable-drafts/SKILL.md").read_text().lower()
+        # Documented limits and lifecycle (docs.lovable.dev/features/drafts, checked 2026-12-01).
+        for term in ("500 open drafts", "24 hours", "db/seed.sql", "demo@example.com",
+                     "secrets and connected services use their live values",
+                     "preview link", "own supabase project", "files tab",
+                     "publish from the main version right after"):
+            self.assertIn(term, reference)
+        self.assertNotIn("no documented limit", reference)
+        # The MCP server exposes no update tool; updates happen in the editor or Lovable chat.
+        self.assertIn("no draft update tool", reference)
+        # Local work stays on a Git feature branch; drafts are never Git branches.
+        self.assertIn("local feature branch", reference)
+        self.assertIn("500 open drafts", skill)
+
+    def test_credit_policy_forbids_auto_top_up(self) -> None:
+        credit = (ROOT / "plugins/lovable/skills/lovable/references/credit-efficiency.md").read_text().lower()
+        self.assertIn("auto top-up", credit)
+
 
 class MigrationTests(unittest.TestCase):
     def setUp(self) -> None:
