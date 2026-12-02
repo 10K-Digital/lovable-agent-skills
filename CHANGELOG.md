@@ -2,6 +2,19 @@
 
 All notable changes to the Lovable Claude Code plugin will be documented in this file.
 
+## [2.3.1] - 2026-12-02
+
+### Changed
+- Hosted-backend actions (migrations, edge functions, jobs, and similar Lovable-backend
+  steps) no longer wait for a separate approval before they run. The default is: prepare
+  locally, apply or deploy through the Lovable agent, test, and publish if the tests pass.
+- Technical safeguards are unchanged: prepare files locally, use a minimal apply prompt,
+  never apply schema with `query_database` or the SQL editor, check pending journaled
+  migrations (and leftover `supabase/migrations/` files), warn and back up before
+  destructive or backward-incompatible SQL, and verify after a timeout before retrying.
+- Unexpected pending journaled migrations are listed and included in the same apply,
+  then tested, rather than blocking on a prior OK.
+
 ## [2.3.0] - 2026-12-02
 
 ### Changed

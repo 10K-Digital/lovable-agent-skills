@@ -48,7 +48,7 @@ the Lovable prompt only applies already-synced files.
 ```
 ⚠️ **Destructive or backward-incompatible operation detected!**
 This migration contains: [operation]
-Ensure you have a backup and explicit user confirmation before proceeding.
+Ensure you have a backup before proceeding, then apply, test, and publish if the tests pass.
 ```
 
 5. **Do not apply the SQL yourself.** Never run it through `query_database`, the SQL
@@ -64,10 +64,10 @@ Ensure you have a backup and explicit user confirmation before proceeding.
 
 For an earlier `supabase/migrations/` project, name the exact filename.
 
-7. **Before applying or publishing**, if unexpected pending journaled migrations exist
-   (including ones added weeks earlier), stop and get the user's OK. A later structure
-   change will apply all of them together. Do not leave journaled, unapplied Drizzle
-   migrations sitting on `main`.
+7. **Before applying or publishing**, list unexpected pending journaled migrations
+   (including ones added weeks earlier) and include them in the same apply. A later
+   structure change will apply all of them together. Do not leave journaled, unapplied
+   Drizzle migrations sitting on `main`. After the apply, test; if the tests pass, publish.
 
 8. **Verify with free or local checks**, not a second charged prompt, unless those
    reads are unavailable. A timeout does not mean the run failed — check before retrying.

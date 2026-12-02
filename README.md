@@ -51,6 +51,11 @@ for schema changes, so Build credits stay on the essential hosted step. It docum
 tracking (`drizzle/migrations/meta/_journal.json`), forbids applying schema with `query_database` or
 the SQL editor, and requires a pending-migration check before apply or Publish.
 
+Version 2.3.1 applies that hosted step without a separate pre-approval: after you apply or
+deploy (migrations, edge functions, jobs, and other Lovable-backend actions), test, and
+publish if the tests pass. Destructive changes still need a backup and a check; credit
+auto top-up and credit purchases still need explicit approval.
+
 Version 2.1.1 fixes the Claude Code `SessionStart` hook error (`/hooks/auto-sync.sh: No such file or
 directory`): the Claude Code manifest now lives at `plugins/lovable/.claude-plugin/plugin.json`, where
 Claude Code looks for it. Update the plugin to pick up the fix.
@@ -594,7 +599,11 @@ coding agent.
 
 ## **Version History**
 
-**v2.3.0** (Latest) ⭐
+**v2.3.1** (Latest) ⭐
+- Apply or deploy hosted-backend work, test, and publish if the tests pass — no separate pre-approval
+- Technical safeguards from 2.3.0 kept (journal, no raw SQL, pending check, backup before destructive changes)
+
+**v2.3.0**
 - Prepare migration files locally and ask the Lovable agent only to apply them, to save Build credits
 - Drizzle journal tracking, no raw-SQL schema applies, pending-migration check before Publish
 - See `plugins/lovable/skills/lovable/references/migration-tracking.md`

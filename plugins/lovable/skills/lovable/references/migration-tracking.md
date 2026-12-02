@@ -15,8 +15,11 @@ Official sources (checked 2 December 2026):
   consume credits.
 
 Apply this reference together with [credit-efficiency.md](credit-efficiency.md) and
-[prompt-authorization.md](prompt-authorization.md). Destructive or backward-incompatible
-database operations still need explicit user confirmation.
+[prompt-authorization.md](prompt-authorization.md). Check for destructive or
+backward-incompatible operations and take a backup before applying them. After a
+hosted apply or deploy, test; if everything works, publish. Do not wait for a separate
+approval just to apply migrations, edge functions, jobs, or other Lovable-backend
+actions.
 
 ## Default rule: prepare locally, apply through the Lovable agent
 
@@ -156,16 +159,18 @@ structure prompt, and before **Publish**:
 3. If the project also has `supabase/migrations/`, list files there that are **not**
    represented in the Drizzle journal. Those are drift (see below). Do not assume they were
    applied, and do not assume a publish or a later chat message will apply them safely.
-4. If any **unexpected** pending journaled migration exists (including one added weeks
-   earlier), stop and get the user's OK. A later, unrelated schema prompt will apply all
-   pending journaled files in one run.
+4. List any **unexpected** pending journaled migration (including one added weeks earlier).
+   A later, unrelated schema prompt will apply all pending journaled files in one run, so
+   include them in the same minimal apply (or apply them first) rather than leaving them
+   behind.
 5. Do not leave journaled, unapplied Drizzle migrations sitting on `main`. After a merge
-   that adds them, run the minimal apply prompt as soon as sync finishes, or do not merge
-   until the user has approved that apply.
+   that adds them, run the minimal apply prompt as soon as sync finishes, then test. If
+   the tests pass, publish.
 
 Merging to `main` in a typical Lovable GitHub sync updates **Preview**, not the published
-site. Publish is a separate step. Pending unapplied migrations are still a production risk
-because the next structure change can apply them all to the shared project database.
+site. Publish is a separate step, taken after the apply (if any) has been tested and looks
+correct. Pending unapplied migrations remain a risk because the next structure change can
+apply them all to the shared project database, so apply and verify them promptly.
 
 ## Drift (files or SQL that Lovable did not track)
 
@@ -185,16 +190,20 @@ Recovery:
 3. Ask the Lovable agent, in one minimal prompt, to **reconcile tracking** with reality:
    record already-applied out-of-band changes in the current system (journal + files),
    without re-running destructive SQL, and leave unapplied historical `supabase/migrations/`
-   files alone unless the user has approved a specific apply.
-4. Document the incident for the user. Future schema changes go through prepare-locally +
+   files alone unless a specific apply is required to match reality, in which case apply,
+   test, and publish if the tests pass.
+4. Document the incident. Future schema changes go through prepare-locally +
    apply-through-Lovable only.
 
 ## Other hosted-backend work (still Lovable-only)
 
 These also cannot be finished by GitHub sync alone and should be requested in a similarly
-minimal prompt, never designed by Lovable when a local agent can prepare the code:
+minimal prompt, never designed by Lovable when a local agent can prepare the code. The
+same rule applies: prepare locally, apply or deploy through the Lovable agent, test, and
+publish if the tests pass. No separate approval is required just to run the hosted step.
 
 - Deploying `supabase/functions/` edge functions (code is local; deploy is hosted).
+- Jobs and other built-in backend tasks that only the Lovable agent can run.
 - Secrets, sign-in / auth configuration, storage buckets and policies, payments, email,
   enabling the built-in backend or AI.
 
