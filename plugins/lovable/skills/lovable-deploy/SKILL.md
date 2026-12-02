@@ -81,7 +81,10 @@ with `query_database` or the SQL editor.
 Before any structure prompt and before Publish, compare journaled migrations with what is
 already applied and with leftover `supabase/migrations/` files. Unexpected pending journaled
 files will be applied together on the next structure change, even if they were added weeks
-earlier. Do not leave journaled, unapplied Drizzle migrations sitting on `main`.
+earlier, so include them in the apply. Do not leave journaled, unapplied Drizzle migrations
+sitting on `main`. After the apply or other hosted-backend action (edge functions, jobs),
+test; if the tests pass, publish. No separate approval is required just to run that hosted
+step.
 
 Publishing (`deploy_project`) is asynchronous and may be refused when the workspace blocks
 publishing on critical security findings. Report the named findings for the user to resolve or
