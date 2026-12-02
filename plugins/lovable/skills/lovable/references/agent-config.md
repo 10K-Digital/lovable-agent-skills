@@ -59,9 +59,11 @@ the user explicitly accepts it; deployments and main-only operations still run o
 See [drafts](drafts.md). Reinitialization preserves the existing value.
 
 `deploy.confirm_migrations: true` requests approval before each migration. The default is false;
-YOLO on therefore runs ordinary in-scope migrations without repeated approval. Destructive or
-irreversible database operations still require confirmation. `deploy.mode: manual` always returns
-a prompt for the user to submit, even when YOLO is enabled.
+YOLO on therefore runs ordinary in-scope migrations without repeated approval. After the hosted
+apply or deploy, run the configured automatic tests and publish if they pass. Destructive or
+backward-incompatible SQL still requires a backup and a check before apply. `deploy.mode: manual`
+always returns a prompt for the user to submit, even when YOLO is enabled. YOLO never authorizes
+credit purchases or auto top-up.
 
 ## Provider shims
 

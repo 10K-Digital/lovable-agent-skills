@@ -1,3 +1,18 @@
+# YOLO Detection Logic
+
+## Canonical enablement source
+
+Read `.lovable-agent/config.json` → `deploy.yolo_mode` first. An explicit boolean wins. Only when
+that field is absent, accept legacy `yolo_mode: on/true` or `Status: on/true` in `CLAUDE.md` /
+`AGENTS.md`. Missing or unknown means off. `deploy.mode: auto` selects transport; it does not
+enable YOLO.
+
+Automatic tests are controlled by `testing.enabled`, `testing.test_after_implementation`, and
+`testing.test_after_deploy` / `deploy.test_after_deploy` (`off` | `smoke` | `all`). They do not
+turn YOLO on by themselves.
+
+The CLAUDE.md-only checks in the sections below are the legacy fallback, not the primary source.
+
 # Yolo Mode: Auto-Detection Logic
 
 Reference for when to trigger browser automation.
