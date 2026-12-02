@@ -10,7 +10,8 @@ When `auto_deploy: on` is enabled in CLAUDE.md, Claude automatically detects bac
 
 Auto-deploy activates when ALL of these conditions are met:
 
-1. **Yolo mode is enabled** (`yolo_mode: on` in CLAUDE.md)
+1. **Yolo mode is enabled** (`deploy.yolo_mode: true` in `.lovable-agent/config.json`; if that
+   field is absent, legacy `yolo_mode: on` in CLAUDE.md)
 2. **Auto-deploy is enabled** (`auto_deploy: on` in CLAUDE.md)
 3. **Git push to main was successful**
 4. **Backend files were modified** in the push:

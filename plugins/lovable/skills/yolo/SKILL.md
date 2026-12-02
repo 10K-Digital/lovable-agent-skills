@@ -22,6 +22,15 @@ accept legacy `yolo_mode: on/true` or `Status: on/true` in `CLAUDE.md`. Missing 
   destructive/irreversible database work. Honor `deploy.confirm_migrations: true` even in YOLO.
 - YOLO does not authorize unrelated work, enable auto-push by itself, or authorize changes to
   Project knowledge or Workspace knowledge.
+- YOLO does not authorize Lovable credit purchases or auto top-up. Charged `send_message` /
+  Build prompts are only for essential hosted-backend operations that cannot be done locally.
+- Never apply schema with `query_database`, the Cloud SQL editor, or other raw DDL. Prepare
+  migration and function files locally, then use one minimal apply/deploy prompt.
+- After a hosted apply or deploy, run the configured automatic tests (`testing.test_after_deploy`,
+  `testing.test_after_implementation`). If the tests pass, publish. Do not wait for a separate
+  product-owner approval just to apply ordinary migrations, edge functions, jobs, or to publish
+  after a successful test. Honor `deploy.confirm_migrations: true` when set. Destructive or
+  backward-incompatible SQL still needs a backup and a check before apply.
 
 Read [prompt authorization](../lovable/references/prompt-authorization.md) and the
 [credit-efficiency policy](../lovable/references/credit-efficiency.md). Enforce

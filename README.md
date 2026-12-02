@@ -599,7 +599,11 @@ coding agent.
 
 ## **Version History**
 
-**v2.3.1** (Latest) ⭐
+**v2.3.2** (Latest) ⭐
+- YOLO reads `deploy.yolo_mode` first; auto-tests then publish if they pass
+- YOLO does not authorize credit purchases or auto top-up; raw DDL stays forbidden
+
+**v2.3.1**
 - Apply or deploy hosted-backend work, test, and publish if the tests pass — no separate pre-approval
 - Technical safeguards from 2.3.0 kept (journal, no raw SQL, pending check, backup before destructive changes)
 

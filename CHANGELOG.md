@@ -2,6 +2,17 @@
 
 All notable changes to the Lovable Claude Code plugin will be documented in this file.
 
+## [2.3.2] - 2026-12-02
+
+### Changed
+- YOLO enablement is documented as reading `deploy.yolo_mode` in `.lovable-agent/config.json`
+  first; CLAUDE.md `yolo_mode` remains the legacy fallback in detection and post-push docs.
+- YOLO + automatic tests are aligned with apply → test → publish: after a hosted apply or deploy,
+  run `testing.test_after_deploy` / `test_after_implementation`, and publish if the tests pass.
+  Ordinary migrations do not need a separate product-owner approval when `confirm_migrations` is
+  false. Destructive SQL still needs a backup and a check. Raw DDL remains forbidden.
+- YOLO does not authorize Lovable credit purchases or auto top-up.
+
 ## [2.3.1] - 2026-12-02
 
 ### Changed
