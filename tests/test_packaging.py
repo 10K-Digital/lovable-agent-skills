@@ -138,6 +138,26 @@ class PackagingTests(unittest.TestCase):
         self.assertIn("auto top-up", credit)
 
 
+    def test_migration_tracking_prepare_locally_and_journal_rules(self) -> None:
+        tracking = (ROOT / "plugins/lovable/skills/lovable/references/migration-tracking.md").read_text().lower()
+        credit = (ROOT / "plugins/lovable/skills/lovable/references/credit-efficiency.md").read_text().lower()
+        for term in (
+            "prepare locally",
+            "_journal.json",
+            "without a journal entry",
+            "query_database",
+            "sql editor",
+            "pending journaled",
+            "do not leave journaled",
+            "send_message",
+            "plan mode",
+        ):
+            self.assertIn(term, tracking)
+        self.assertIn("only for `select` inspection", credit)
+        self.assertIn("never use it for ddl", credit)
+        self.assertIn("migration-tracking.md", credit)
+
+
 class MigrationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tempdir = tempfile.TemporaryDirectory()

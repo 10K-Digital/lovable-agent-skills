@@ -199,7 +199,7 @@ Changes live in Lovable
 - Config files (`vite.config.ts`, `tailwind.config.js`)
 - Package.json dependencies
 - Edge Function **code** in `supabase/functions/`
-- Migration **files** in `supabase/migrations/`
+- Migration **files** in `drizzle/migrations/` (with a `meta/_journal.json` entry) or, on the earlier setup, `supabase/migrations/`
 
 ### ⚠️ After editing, provide Lovable prompt:
 - **Edge Functions**: `"Deploy the [name] edge function"`
@@ -220,7 +220,7 @@ Changes live in Lovable
 - Config files (`app.config.ts`, `tailwind.config.js`)
 - Package.json dependencies
 - Supabase Edge Function **code** in `supabase/functions/`
-- Migration **files** in `supabase/migrations/`
+- Migration **files** in `drizzle/migrations/` (with a `meta/_journal.json` entry) or, on the earlier setup, `supabase/migrations/`
 
 ### ⚠️ After editing, provide Lovable prompt:
 - **Supabase Edge Functions**: `"Deploy the [name] edge function"`

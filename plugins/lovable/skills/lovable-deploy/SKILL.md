@@ -71,8 +71,17 @@ Drafts: edge functions deploy only from the main version, and secrets, sign-in m
 settings, payments, and email are main-only, so never route those operations into a draft. When
 `deploy.use_drafts` is `prefer`, hosted feature work (not deployments) may be built in a draft and
 merged only after the user explicitly accepts it; see [`drafts.md`](../lovable/references/drafts.md).
-Database schema changes created in Lovable Cloud are recorded as Drizzle migration files under
-`drizzle/migrations/`; treat those files as Lovable-managed records rather than hand-edited sources.
+Prepare database migrations locally in the tracked folder and ask the Lovable agent only to
+apply them; see [`migration-tracking.md`](../lovable/references/migration-tracking.md). Current
+Cloud projects use `drizzle/migrations/` plus `meta/_journal.json` (a file without a journal
+entry is ignored). Earlier projects use `supabase/migrations/` and apply a Git-added file only
+when asked. Do not hand-edit `drizzle.config.ts` or `drizzle/schema.ts`. Never apply schema
+with `query_database` or the SQL editor.
+
+Before any structure prompt and before Publish, compare journaled migrations with what is
+already applied and with leftover `supabase/migrations/` files. Unexpected pending journaled
+files will be applied together on the next structure change, even if they were added weeks
+earlier. Do not leave journaled, unapplied Drizzle migrations sitting on `main`.
 
 Publishing (`deploy_project`) is asynchronous and may be refused when the workspace blocks
 publishing on critical security findings. Report the named findings for the user to resolve or

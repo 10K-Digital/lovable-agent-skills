@@ -2,6 +2,39 @@
 
 All notable changes to the Lovable Claude Code plugin will be documented in this file.
 
+## [2.3.0] - 2026-12-02
+
+### Changed
+- Schema changes default to **prepare locally, apply through the Lovable agent**: write the SQL
+  with the coding-agent subscription, commit it in the folder Lovable actually tracks, then send
+  one minimal Build-mode prompt that only applies the already-synced files. Open-ended “create a
+  table…” prompts are no longer the default, because Build mode is billed by complexity and
+  exploration ([credits](https://docs.lovable.dev/introduction/credits-and-usage),
+  [Build mode](https://docs.lovable.dev/features/agent-mode),
+  [database](https://docs.lovable.dev/features/database)).
+- Current Lovable Cloud tracking is documented as `drizzle/migrations/` plus
+  `drizzle/migrations/meta/_journal.json`. A Git-added SQL file without a journal entry is
+  ignored. Prefer `drizzle-kit`. Do not hand-edit `drizzle.config.ts` or `drizzle/schema.ts`.
+  Earlier projects still use `supabase/migrations/`, which Lovable applies only when asked.
+  Projects that moved to Drizzle leave historical Supabase files in place; new work goes to
+  Drizzle only.
+- `query_database` and the Database SQL editor are **SELECT-only** for agents. Raw DDL is not
+  recorded as a migration and causes tracking drift.
+- Merging or pushing to `main` syncs files; it does not by itself apply Drizzle migrations.
+  The next structure change applies **all** pending journaled files, even ones added weeks
+  earlier. Check pending and leftover `supabase/migrations/` files before apply or Publish, and
+  do not leave journaled, unapplied Drizzle migrations sitting on `main`.
+- Credit notes: only `create_project`, `send_message`, an approved `respond_to_approval`, and
+  `import-claude-design-from-url` start or resume Build usage. Plan mode costs 1 credit plus
+  research and cannot apply changes. Chat mode is cheaper but cannot change the project. There
+  is no free “apply migrations” MCP tool.
+
+### Added
+- `references/migration-tracking.md` with the prepare-then-apply workflow, journal rules,
+  drift recovery, publish preflight, and a minimal apply prompt.
+- Tests for the Drizzle journal rule, the ban on applying schema via `query_database`, and
+  the prepare-locally default.
+
 ## [2.2.0] - 2026-12-01
 
 ### Changed

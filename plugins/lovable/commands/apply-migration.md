@@ -10,153 +10,89 @@ explicit false overrides legacy on. Apply migration approval gates and transport
 the neutral configuration. The legacy steps below do not override these rules.
 
 
-Check for pending migrations and generate Lovable deployment prompts.
+Check for pending migrations and generate a **minimal** Lovable apply prompt.
+Read `../skills/lovable/references/migration-tracking.md` and
+`../skills/lovable/references/credit-efficiency.md` first. Prepare SQL locally;
+the Lovable prompt only applies already-synced files.
 
 ## Instructions
 
-1. **List migration files**:
-   - Show all files in `supabase/migrations/`
-   - Sort by timestamp (filename prefix)
+1. **Detect the current system**:
+   - `drizzle/migrations/meta/_journal.json` present → current Lovable Cloud (Drizzle).
+   - Only `supabase/migrations/` → earlier setup.
+   - Both → the project moved to Drizzle; add **new** files only under Drizzle. Historical
+     `supabase/migrations/` files may be drift if they are not in the journal.
 
-2. **Show migration content** for review:
+2. **List pending files**:
+   - Drizzle: every `drizzle/migrations/*.sql` listed in `_journal.json`, compared with
+     migrations already applied (Cloud Database view, free `get_database_status`, or a
+     `SELECT`-only query of the applied-migration record). A SQL file without a journal
+     entry will be ignored — report it, do not assume it will run.
+   - Earlier setup: files in `supabase/migrations/` that you are about to ask Lovable to
+     apply, named explicitly.
+   - Also list `supabase/migrations/` files that are **not** in the Drizzle journal when
+     both folders exist (drift). Do not apply those as a surprise.
+
+3. **Show migration content** for review:
+
 ```sql
--- Migration: [filename]
+-- Migration: [filename or journal tag]
 [SQL content]
 ```
 
-3. **Warn about destructive operations**:
-   - Check for: DROP, DELETE, TRUNCATE, ALTER...DROP
+4. **Warn about destructive operations**:
+   - Check for: DROP, DELETE, TRUNCATE, ALTER...DROP, type changes, required columns
+     without defaults.
    - If found:
+
 ```
-⚠️ **Destructive operation detected!**
+⚠️ **Destructive or backward-incompatible operation detected!**
 This migration contains: [operation]
-Ensure you have a backup before proceeding.
+Ensure you have a backup and explicit user confirmation before proceeding.
 ```
 
-4. **Generate deployment prompt**:
+5. **Do not apply the SQL yourself.** Never run it through `query_database`, the SQL
+   editor, or another raw client. Those writes are not recorded as migrations.
+
+6. **Generate a minimal apply prompt** (Build mode / `send_message` only — not Plan
+   mode, not Chat mode):
+
 ```
 📋 **LOVABLE PROMPT:**
-> "Apply pending Supabase migrations"
+> "Apply only these already-synced pending Drizzle migrations: [tags]. Perform only this apply (and refresh generated types if required). Do not inspect, refactor, test, or change unrelated files. Return the outcome for each migration."
 ```
 
-Or for review first:
-```
-📋 **LOVABLE PROMPT:**
-> "Review and apply the migration [filename]"
-```
+For an earlier `supabase/migrations/` project, name the exact filename.
 
-5. **Suggest verification**:
-```
-After applying, verify:
-> "Show me the [table_name] table structure"
-```
+7. **Before applying or publishing**, if unexpected pending journaled migrations exist
+   (including ones added weeks earlier), stop and get the user's OK. A later structure
+   change will apply all of them together. Do not leave journaled, unapplied Drizzle
+   migrations sitting on `main`.
 
-6. **Remind about CLAUDE.md**:
-   - If new tables created, update database tables section
+8. **Verify with free or local checks**, not a second charged prompt, unless those
+   reads are unavailable. A timeout does not mean the run failed — check before retrying.
+
+9. **Remind about project docs**: if new tables were created, update the tables section
+   of the generated project context.
 
 ## Check for Yolo Mode
 
 After generating the prompt, check if yolo mode is enabled:
 
-1. **Read CLAUDE.md:**
-   - Look for `## Yolo Mode Configuration (Beta)` section
-   - Check `Status` field
-   - Extract `Testing` and `Debug Mode` settings
+1. **Read CLAUDE.md / `.lovable-agent/config.json`:**
+   - Resolve `deploy.yolo_mode` before legacy Status, as in the preamble.
+   - Extract Testing and Debug Mode settings.
+   - Honor `deploy.confirm_migrations` and destructive-operation confirmation.
 
-2. **If `Status: on`:**
-   - ✅ Yolo mode is enabled
+2. **If YOLO is on** (and migration confirmation gates pass):
    - Activate yolo skill (see `/skills/yolo/SKILL.md`)
-   - Execute browser automation workflow:
-     a. Navigate to Lovable project
-     b. Submit migration prompt
-     c. Monitor for successful application
-     d. Run tests if `Testing: on`
-     e. Show deployment summary
-   - **Exit** (don't show manual prompt)
+   - Wait for GitHub → Lovable sync
+   - Submit only the minimal apply prompt
+   - Confirm application with free/local checks
+   - Run tests if `Testing: on`
+   - Show deployment summary
+   - **Exit** (don't show the manual prompt as the only output)
 
-3. **If `Status: off` or not found:**
-   - ⏸️ Yolo mode is disabled
-   - Show manual prompt (as shown in examples below)
-   - Suggest enabling yolo mode:
-     ```
-     💡 **Tip:** Automate migrations with yolo mode!
-        Run: /lovable:yolo on
-        Benefits: No manual copy-paste, automatic testing
-     ```
-
-## Example Output
-
-### Example 1: Yolo Mode Disabled (Manual)
-
-```
-## Pending Migrations
-
-### 20250101120000_add_profiles_table.sql
-```sql
-CREATE TABLE profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id),
-  full_name TEXT,
-  avatar_url TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view own profile"
-  ON profiles FOR SELECT
-  USING (auth.uid() = id);
-```
-
-✅ No destructive operations detected.
-
-📋 **LOVABLE PROMPT:**
-> "Apply pending Supabase migrations"
-
-After applying:
-> "Show me the profiles table structure"
-
-💡 Remember to update CLAUDE.md with the new table.
-
-💡 **Tip:** Automate migrations with yolo mode!
-   Run: /lovable:yolo on
-   Benefits: No manual copy-paste, automatic testing
-```
-
-### Example 2: Yolo Mode Enabled (Automated)
-
-```
-## Pending Migrations
-
-### 20250101120000_add_profiles_table.sql
-✅ No destructive operations detected.
-✅ Committed and pushed to main
-
-🤖 Yolo mode: Applying Supabase migrations
-
-⏳ Step 1/8: Navigating to Lovable project...
-⏳ Step 2/8: Waiting for GitHub sync...
-✅ Step 3/8: Sync verified - Lovable has latest code
-✅ Step 4/8: Located chat interface
-✅ Step 5/8: Submitted prompt: "Apply pending Supabase migrations"
-⏳ Step 6/8: Waiting for Lovable response...
-✅ Step 7/8: Migration confirmed
-⏳ Step 8/8: Running verification tests...
-✅ Step 8/8: All tests passed
-
-## Migration Summary
-
-**Operation:** Database Migration
-**Migration:** 20250101120000_add_profiles_table.sql
-**Status:** ✅ Success
-**Duration:** 42 seconds
-
-**Verification Tests:**
-1. ✅ Basic verification: Schema confirmed
-2. ✅ Console check: No errors detected
-3. ✅ Functional test: Table query succeeded
-
-**Next Steps:**
-- Update CLAUDE.md with new table documentation
-
-💡 Yolo mode is enabled. Run `/lovable:yolo off` to disable.
-```
+3. **If YOLO is off** or a confirmation gate applies:
+   - Show the manual prompt
+   - Do not tell the user to enable YOLO just to skip approval of a destructive migration
