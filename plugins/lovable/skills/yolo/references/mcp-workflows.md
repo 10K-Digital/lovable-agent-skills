@@ -5,7 +5,9 @@ Lovable documents that `create_project` and `send_message` consume credits and t
 are free. Charged tools are a submission fallback, never a discovery or status interface; free
 read-only tools (`get_project`, `get_message`, `get_diff`, `list_files`, `read_file`, `list_edits`,
 `list_drafts`, `get_draft`, `get_database_status`) may be used for inspection. `query_database` is
-free but runs with full database permissions: use it for `SELECT` only.
+free but runs with full database permissions: use it for `SELECT` only. Never use it (or the
+SQL editor) to apply migrations or other DDL; prepare files locally and have the Lovable
+agent apply them (see [migration-tracking.md](../../lovable/references/migration-tracking.md)).
 
 ## Before calling
 

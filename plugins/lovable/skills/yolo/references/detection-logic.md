@@ -73,10 +73,13 @@ Prompt: "Deploy the send-email edge function"
 
 **When to trigger:**
 - User runs `/apply-migration` command
-- New files in `supabase/migrations/` exist
+- New files in `drizzle/migrations/` (listed in `meta/_journal.json`) or, on the earlier setup, `supabase/migrations/`
 - Changes are committed and pushed to `main` branch
 
 **Detection steps:**
+Read `../../lovable/references/migration-tracking.md`. Prefer a minimal apply prompt for
+already-synced, journaled files. Never apply via `query_database` or the SQL editor.
+
 
 1. **Check yolo mode status:**
    ```
@@ -89,15 +92,15 @@ Prompt: "Deploy the send-email edge function"
    ```
    - Run: git status
    - Check: No uncommitted migrations
-   - Run: git log origin/main..HEAD -- supabase/migrations/
+   - Run: git log origin/main..HEAD -- drizzle/migrations/ supabase/migrations/
    - Check: Migration files are pushed to main
    ```
 
 3. **List pending migrations:**
    ```
-   - List all files in supabase/migrations/
-   - Sort by timestamp (filename prefix)
-   - Identify: New or modified migrations
+   - List journaled files in drizzle/migrations/ (or supabase/migrations/ on the earlier setup)
+   - Compare with already-applied migrations; report journal-less SQL files and supabase/ drift
+   - Identify: New or modified migrations that Lovable will actually apply
    ```
 
 4. **Trigger automation:**
@@ -106,7 +109,7 @@ Prompt: "Deploy the send-email edge function"
      Prompt: "Apply the [migration-name] migration"
 
    - If multiple migrations:
-     Prompt: "Apply pending Supabase migrations"
+     Prompt: "Apply only these already-synced pending migrations: [tags]. Do not inspect, refactor, or edit unrelated files."
 
    - Load automation-workflows.md
    - Execute browser automation

@@ -18,9 +18,11 @@ For initialization or reinitialization, use `../init/SKILL.md`. Before submittin
 prompt, apply [prompt authorization](references/prompt-authorization.md): YOLO on grants standing
 authorization; generic confirmation rules apply when YOLO is off.
 
-Apply [credit efficiency](references/credit-efficiency.md) before interacting with Lovable. Perform
+Apply [credit efficiency](references/credit-efficiency.md) and
+[migration tracking](references/migration-tracking.md) before interacting with Lovable. Perform
 all possible work locally, use browser Cloud pages rather than MCP/chat to inspect backend state,
-and consolidate indispensable hosted operations into one minimal prompt.
+and consolidate indispensable hosted operations into one minimal prompt. Prepare migration files
+locally in the tracked folder and ask the Lovable agent only to apply them.
 
 This skill enables Claude Code to work effectively with Lovable.dev projects while respecting Lovable's deployment requirements.
 
@@ -60,7 +62,8 @@ Projects created before April 2026. Client-side rendering only.
 - Config files - `vite.config.ts`, `tailwind.config.js`, `tsconfig.json`
 - `package.json` - Dependencies
 - `supabase/functions/*/index.ts` - Edge Function **code** (not deployment)
-- `supabase/migrations/*.sql` - Migration **files** (not application)
+- `supabase/migrations/*.sql` - Legacy or historical migration **files** (not application)
+- `drizzle/migrations/` and `drizzle/migrations/meta/_journal.json` - Current Cloud migration **files** (not application; journal entry required)
 
 ### What Requires Lovable Deployment (Vite SPA)
 
@@ -70,8 +73,8 @@ Projects created before April 2026. Client-side rendering only.
 |-------------|----------------|
 | Edge Function code | `"Deploy the [name] edge function"` |
 | All Edge Functions | `"Deploy all edge functions"` |
-| New migration file | `"Apply pending Supabase migrations"` |
-| New table needed | `"Create a [name] table with columns: [list]"` |
+| New migration file already in the repo | Minimal apply prompt in [migration-tracking.md](references/migration-tracking.md) (do not ask Lovable to design the schema) |
+| New table or other schema change | Prepare the SQL locally in the tracked folder, sync, then the same apply prompt |
 | RLS policy | `"Enable RLS on [table] allowing [who] to [what]"` |
 | Storage bucket | `"Create a [public/private] bucket called [name]"` |
 | Secret/env var | Manual: Cloud → Secrets → Add |
@@ -100,7 +103,8 @@ Projects created after April 2026. Full server-side rendering (SSR) via TanStack
 - `package.json` - Dependencies
 - `app/**/*.server.ts` - TanStack server functions (**auto-deploys, no Lovable prompt needed**)
 - `supabase/functions/*/index.ts` - Supabase Edge Function **code** (not deployment)
-- `supabase/migrations/*.sql` - Migration **files** (not application)
+- `supabase/migrations/*.sql` - Legacy or historical migration **files** (not application)
+- `drizzle/migrations/` and `drizzle/migrations/meta/_journal.json` - Current Cloud migration **files** (not application; journal entry required)
 
 ### What Requires Lovable Deployment (TanStack Start)
 
@@ -110,8 +114,8 @@ Projects created after April 2026. Full server-side rendering (SSR) via TanStack
 |-------------|----------------|
 | Supabase Edge Function code | `"Deploy the [name] edge function"` |
 | All Supabase Edge Functions | `"Deploy all edge functions"` |
-| New migration file | `"Apply pending Supabase migrations"` |
-| New table needed | `"Create a [name] table with columns: [list]"` |
+| New migration file already in the repo | Minimal apply prompt in [migration-tracking.md](references/migration-tracking.md) (do not ask Lovable to design the schema) |
+| New table or other schema change | Prepare the SQL locally in the tracked folder, sync, then the same apply prompt |
 | RLS policy | `"Enable RLS on [table] allowing [who] to [what]"` |
 | Storage bucket | `"Create a [public/private] bucket called [name]"` |
 | Secret/env var | Manual: Cloud → Secrets → Add |
@@ -134,7 +138,7 @@ project/
 ├── public/                       # Static assets
 ├── supabase/
 │   ├── functions/                # ✅ Edit code, ⚠️ needs deploy
-│   └── migrations/               # ✅ Create files, ⚠️ needs apply
+│   └── migrations/               # legacy files only if this project has no Drizzle journal
 └── CLAUDE.md                     # Project context
 ```
 
@@ -144,7 +148,8 @@ project/
 
 Lovable uses **two-way GitHub sync** on the `main` branch only:
 - Frontend and server-side code (including TanStack server functions) sync automatically
-- Supabase Edge Functions and database migrations require Lovable prompts after code changes
+- Supabase Edge Functions and database migrations require a Lovable apply/deploy prompt after
+  the code is synced; prepare the files locally first (see [migration-tracking.md](references/migration-tracking.md))
 
 ## Drafts (Parallel Versions)
 
@@ -204,7 +209,7 @@ project/
 │   ├── functions/                # ✅ Edit code, ⚠️ needs deploy
 │   │   └── [function-name]/
 │   │       └── index.ts
-│   ├── migrations/               # ✅ Create files, ⚠️ needs apply
+│   ├── migrations/               # earlier setup only (or historical files if moved to Drizzle)
 │   │   └── YYYYMMDDHHMMSS_*.sql
 │   └── config.toml               # ⚠️ Lovable Cloud manages
 ├── .env                          # Local only - Lovable ignores
@@ -230,7 +235,7 @@ project/
 │   ├── functions/                # ✅ Edit code, ⚠️ needs deploy via Lovable
 │   │   └── [function-name]/
 │   │       └── index.ts
-│   ├── migrations/               # ✅ Create files, ⚠️ needs apply via Lovable
+│   ├── migrations/               # earlier setup only (or historical files if moved to Drizzle)
 │   │   └── YYYYMMDDHHMMSS_*.sql
 │   └── config.toml               # ⚠️ Lovable Cloud manages
 ├── .env                          # Local only - Lovable ignores
@@ -246,9 +251,13 @@ project/
 - Secrets in Cloud → Secrets UI
 - One database per project: the Test and Live environments were retired on October 23, 2026 and
   replaced by drafts (detached Test databases are deleted on December 1, 2026)
-- Schema changes made by Lovable are recorded as Drizzle migration files under
-  `drizzle/migrations/`; treat them as Lovable-managed records and do not hand-edit them
-- Database tools live under More → Database (SQL editor, Edge functions, Jobs)
+- Schema changes are recorded as Drizzle migration files under `drizzle/migrations/`, listed
+  in `drizzle/migrations/meta/_journal.json`. Prefer adding new files locally with a journal
+  entry (ideally via `drizzle-kit`) and asking Lovable only to apply them. Do not hand-edit
+  `drizzle.config.ts` or `drizzle/schema.ts`. A SQL file without a journal entry is ignored.
+  Full rules: [migration-tracking.md](references/migration-tracking.md).
+- Database tools live under More → Database (SQL editor, Edge functions, Jobs). Never use the
+  SQL editor or `query_database` to apply schema changes.
 
 ### Own Supabase
 - Direct Supabase dashboard access
@@ -268,11 +277,9 @@ project/
 
 ### Database
 ```
-"Create a [name] table with columns: id (uuid), name (text), created_at (timestamp)"
-"Add a [column] column of type [type] to [table]"
-"Add foreign key from [table1].[col] to [table2].id"
-"Apply pending Supabase migrations"
+"Apply only these already-synced pending Drizzle migrations: [tags]. Do not inspect, refactor, test, or edit unrelated files. Refresh generated types if needed."
 ```
+Prepare the SQL locally first (see [migration-tracking.md](references/migration-tracking.md)). Do not start with an open-ended “create a table…” prompt.
 
 ### RLS Policies
 ```
